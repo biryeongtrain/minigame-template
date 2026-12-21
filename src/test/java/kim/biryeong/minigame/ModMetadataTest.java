@@ -21,6 +21,9 @@ class ModMetadataTest {
             assertEquals("server", json.get("environment").getAsString());
             assertEquals("26.3", json.getAsJsonObject("depends").get("minecraft").getAsString());
             assertEquals(">=25", json.getAsJsonObject("depends").get("java").getAsString());
+            var dependencies = json.getAsJsonObject("depends");
+            assertTrue(dependencies.has("qfx-engine"));
+            assertFalse(dependencies.has("minigamelib"));
             assertFalse(json.toString().contains("${"));
             String entrypoint = json.getAsJsonObject("entrypoints").getAsJsonArray("main").get(0).getAsString();
             assertTrue(ModInitializer.class.isAssignableFrom(Class.forName(entrypoint, false, getClass().getClassLoader())));

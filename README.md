@@ -1,6 +1,6 @@
 # Minigame Template
 
-Semion TD의 라이브러리 구성을 Minecraft 26.3으로 포팅한 서버 전용 Fabric 모드 템플릿이다. 게임 로직·운영 설정·리소스팩은 포함하지 않는다.
+Semion TD의 라이브러리 구성을 Minecraft 26.3으로 포팅한 서버 전용 Fabric 모드 템플릿이다. QFX Engine을 내장하고 Polymer로 서버 리소스팩을 생성한다. 게임 로직과 운영 설정은 각 프로젝트에서 정한다.
 
 ## 개발 환경
 
@@ -12,6 +12,8 @@ Semion TD의 라이브러리 구성을 Minecraft 26.3으로 포팅한 서버 전
 | Fabric Loom | 1.18.2 (`net.fabricmc.fabric-loom`) |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.164.0+26.3 |
+| QFX Engine | 0.19.0+26.3 |
+| Polymer | 0.18.8+26.3 |
 | 매핑 | 비난독화 Minecraft, 별도 매핑 의존성 없음 |
 
 Java 25를 설치하고 `JAVA_HOME`을 해당 JDK로 설정한다. Gradle은 포함된 Wrapper로 실행한다.
@@ -32,25 +34,38 @@ Windows에서는 `gradlew.bat`를 사용한다. 배포용 JAR은 `build/libs/min
 
 이 템플릿은 `environment: server`다. 클라이언트 화면이나 바닐라 클라이언트 접속 검증은 포함하지 않는다.
 
-2026-11-11 최신 버전 반영 검증: minigame-lib 2.1.0+26.3, GCB-server 1.2.1+26.3, Fabric Loader 0.20.1, Fabric API 0.164.0+26.3, Polymer 0.18.4+26.3으로 `./gradlew --refresh-dependencies build`(JUnit, GameTest 필수 2개 포함)가 성공했다. 클라이언트 접속·렌더링은 검증하지 않았다.
+## QFX 사용과 배포
 
-2026-09-29 포팅 검증: `test runGameTest build` 성공(JUnit 1개, 필수 GameTest 2개). 배포 JAR과 외부 필수 모드만 설치한 별도 Minecraft 26.3 서버에서도 시작과 `polymer generate-pack` 성공을 확인했다. JAR의 Java 바이트코드 버전은 69(Java 25)이며, 중첩 JAR까지 49개 아카이브에서 기존 `net/minecraft/class_*` 참조는 발견되지 않았다. 클라이언트 접속·렌더링과 각 라이브러리의 모든 기능은 검증하지 않았다.
+템플릿 JAR에 `kim.biryeong:qfx-engine:0.19.0+26.3`이 포함된다. 서버의 `mods/`에서 기존 minigame-lib와 별도로 설치했던 QFX JAR을 제거한다. 이전 프로젝트의 `config/minigame-lib/` 설정과 `kim.biryeong.minigamelib` 패키지는 유지할 수 있다. 모드 ID는 `qfx-engine`이다.
+
+서버 시작 후 서버 스레드에서 `MinecraftServer server`로 서비스를 가져온다. 엔진은 Fabric이 초기화한다.
+
+```java
+var effects = qfx.Qfx.effects(server);
+var media = qfx.Qfx.media(server);
+```
+
+광원·반사·파티클은 [엔진 사용법](https://github.com/biryeongtrain/QFX/blob/main/ENGINE.md), HUD·시네마틱·음악은 [미디어 사용법](https://github.com/biryeongtrain/QFX/blob/main/MEDIA.md)을 참고한다. Polymer AutoHost의 기존 호스팅 방식을 유지하고 새 팩을 생성한다. 외부 호스팅을 사용한다면 실제 제공 파일도 갱신한다.
+
+`test runGameTest build`로 메타데이터, 모드 로딩, QFX 시네마틱·음악·편집기 초기화를 확인한다. 배포 JAR은 별도 26.3 전용 서버에서 `polymer generate-pack`으로 검증했다. 기본 템플릿에는 음악 파일이 없다.
 
 ## 라이브러리
 
 2026-09-24의 `steve-td` / `s3-release` 구성(기준 커밋 `d35a4b3502e086a4d62b9df14da5ff511f23233a`)에서 출발해 26.3 호환 버전으로 갱신했다. 기존 JAR 포함 방식은 유지하며, BIL에 필요한 Permissions API를 추가로 포함한다.
 
-`repo.biryeong.kim/releases`에서 `kim.biryeong:minigame-lib:2.1.0+26.3`, `kim.biryeong:GCB-server:1.2.1+26.3`, `net.mcbrincie.apel:apel:0.1.5+26.3`을 사용한다. GCB-server는 Packet Tweaker를 더 이상 포함하지 않는다.
+`repo.biryeong.kim/releases`에서 `kim.biryeong:qfx-engine:0.19.0+26.3`, `kim.biryeong:GCB-server:1.2.1+26.3`, `net.mcbrincie.apel:apel:0.1.5+26.3`을 사용한다. GCB-server는 Packet Tweaker를 더 이상 포함하지 않는다.
 
 BIL `2.2.0+26.3-rc-3`은 공식 GitHub Releases에서 가져온다. RC 표기 빌드를 명시적으로 사용하며, 정식 Minecraft 26.3에서 검증한다. 이 JAR에 빠진 `me.lucko:fabric-permissions-api:0.7.0`은 별도로 포함한다. 일부 라이브러리는 26.1·26.2 표기 버전을 사용한다. 이전 조사 근거는 [의존성 조사](docs/26.3-dependency-audit.md)에 기록했다.
 
 - Polymer: core, virtual-entity, resource-pack, resource-pack-extras, autohost, blocks
 - 화면·텍스트: SGUI, DialogUtils, Sidebar API, Server Translations, Adventure, MiniMessage, Placeholder API
-- 월드·이벤트·모델: Fantasy, Map Templates, Stimuli, Avatar Renderer, Map Canvas API, Blockbench Import Library, Minigame Lib, GCB-server, APEL
+- 월드·이벤트·모델: Fantasy, Map Templates, Stimuli, Avatar Renderer, Map Canvas API, Blockbench Import Library, QFX Engine, GCB-server, APEL
 - 기타: Player Data API, FactoryTools, Resourceful Lib, YACL, Hypersistence TSID, SQLite JDBC
 - 개발·검증: Carpet, JUnit 5
 
-전체 좌표와 버전은 `build.gradle`, `gradle.properties`에서 확인한다. `include(...)`로 선언한 의존성은 JAR 안에 넣으며, `implementation`만 선언한 모드는 배포 서버에도 설치해야 한다. 외부 설치 대상은 Fabric API, Polymer 6개 모듈과 공통 의존성, FactoryTools, Resourceful Lib, YACL, Apel이다. Gradle 개발 실행에서는 의존성을 자동으로 가져온다. Carpet은 개발 실행 전용이며 배포 JAR에는 넣지 않는다.
+Adventure Platform과 Map Canvas API는 QFX에 포함된다. 개발 환경에서 직접 참조할 수 있도록 두 의존성을 선언하고 템플릿 최상위에는 추가로 넣지 않는다.
+
+전체 좌표와 버전은 `build.gradle`, `gradle.properties`에서 확인한다. `include(...)`로 선언한 의존성은 JAR 안에 넣는다. 외부 설치 대상은 Fabric API, Polymer Bundled 0.18.8+26.3, FactoryTools, Resourceful Lib, YACL, Apel이다. Gradle 개발 실행에서는 의존성을 자동으로 가져온다. Carpet은 개발 실행 전용이며 배포 JAR에는 넣지 않는다.
 
 Friends & Foes, Flowery Mooblooms와 두 Polymer 패치는 제외했다. 원본의 게임 코드·유료 에셋·DB·인증 정보·`run/mods` JAR도 복사하지 않았다.
 

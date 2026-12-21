@@ -71,18 +71,19 @@ dependencies {
     implementation include("xyz.nucleoid:stimuli:${project.stimuli_version}")
     implementation include("de.tomalbrc:DialogUtils:${project.dialogutils_version}")
     implementation include("eu.pb4:sgui:${project.sgui_version}")
-    implementation include("net.kyori:adventure-platform-fabric:${project.adventure_platform_version}")
+    // QFX bundles Adventure Platform and Map Canvas. Keep them on Loom's development classpath.
+    implementation "net.kyori:adventure-platform-fabric:${project.adventure_platform_version}"
     implementation "net.kyori:adventure-text-minimessage:${project.adventure_api_version}"
     implementation "net.kyori:adventure-api:${project.adventure_api_version}"
     implementation include("xyz.nucleoid:fantasy:${project.fantasy_version}")
     implementation include("xyz.nucleoid:map-templates:${project.map_templates}")
     implementation include("eu.pb4:sidebar-api:${project.sidebar_api_version}")
     implementation include("de.tomalbrc:avatar-renderer:${project.avatar_renderer_version}")
-    implementation include("eu.pb4:map-canvas-api:${project.map_canvas_api_version}")
+    implementation "eu.pb4:map-canvas-api:${project.map_canvas_api_version}"
     implementation include("de.tomalbrc:blockbench-import-library:${project.bli_version}")
     implementation include("me.lucko:fabric-permissions-api:0.7.0")
     implementation include("eu.pb4:placeholder-api:3.2.0+26.3")
-    implementation include("kim.biryeong:minigame-lib:2.1.0+26.3")
+    implementation include("kim.biryeong:qfx-engine:${project.qfx_version}")
     implementation include("kim.biryeong:GCB-server:1.2.1+26.3")
     implementation include("eu.pb4:player-data-api:0.11.0+26.2")
     implementation("com.teamresourceful.resourcefullib:resourcefullib-fabric-26.3:${project.resourceful_lib_version}") {
@@ -120,13 +121,15 @@ processResources {
     inputs.property "mod_id", project.archives_base_name
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
+    inputs.property "qfx_version", project.qfx_version
     filteringCharset "UTF-8"
 
     filesMatching("fabric.mod.json") {
         expand "version": project.version,
                 "mod_id": project.archives_base_name,
                 "minecraft_version": project.minecraft_version,
-                "loader_version": project.loader_version
+                "loader_version": project.loader_version,
+                "qfx_version": project.qfx_version
     }
 }
 
