@@ -12,7 +12,7 @@ Semion TD의 라이브러리 구성을 Minecraft 26.3으로 포팅한 서버 전
 | Fabric Loom | 1.18.2 (`net.fabricmc.fabric-loom`) |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.164.0+26.3 |
-| QFX Engine | 0.19.0+26.3 |
+| QFX Engine | 0.21.0+26.3 |
 | Polymer | 0.18.8+26.3 |
 | 매핑 | 비난독화 Minecraft, 별도 매핑 의존성 없음 |
 
@@ -36,7 +36,7 @@ Windows에서는 `gradlew.bat`를 사용한다. 배포용 JAR은 `build/libs/min
 
 ## QFX 사용과 배포
 
-템플릿 JAR에 `kim.biryeong:qfx-engine:0.19.0+26.3`이 포함된다. 서버의 `mods/`에서 기존 minigame-lib와 별도로 설치했던 QFX JAR을 제거한다. 이전 프로젝트의 `config/minigame-lib/` 설정과 `kim.biryeong.minigamelib` 패키지는 유지할 수 있다. 모드 ID는 `qfx-engine`이다.
+템플릿 JAR에 `kim.biryeong:qfx-engine:0.21.0+26.3`이 포함된다. 서버의 `mods/`에서 기존 minigame-lib와 별도로 설치했던 QFX JAR을 제거한다. 이전 프로젝트의 `config/minigame-lib/` 설정과 `kim.biryeong.minigamelib` 패키지는 유지할 수 있다. 모드 ID는 `qfx-engine`이다.
 
 서버 시작 후 서버 스레드에서 `MinecraftServer server`로 서비스를 가져온다. 엔진은 Fabric이 초기화한다.
 
@@ -53,7 +53,7 @@ var media = qfx.Qfx.media(server);
 
 2026-09-24의 `steve-td` / `s3-release` 구성(기준 커밋 `d35a4b3502e086a4d62b9df14da5ff511f23233a`)에서 출발해 26.3 호환 버전으로 갱신했다. 기존 JAR 포함 방식은 유지하며, BIL에 필요한 Permissions API를 추가로 포함한다.
 
-`repo.biryeong.kim/releases`에서 `kim.biryeong:qfx-engine:0.19.0+26.3`, `kim.biryeong:GCB-server:1.2.1+26.3`, `net.mcbrincie.apel:apel:0.1.5+26.3`을 사용한다. GCB-server는 Packet Tweaker를 더 이상 포함하지 않는다.
+`repo.biryeong.kim/releases`에서 `kim.biryeong:qfx-engine:0.21.0+26.3`, `kim.biryeong:GCB-server:1.2.1+26.3`, `net.mcbrincie.apel:apel:0.1.5+26.3`을 사용한다. GCB-server는 Packet Tweaker를 더 이상 포함하지 않는다.
 
 BIL `2.2.0+26.3-rc-3`은 공식 GitHub Releases에서 가져온다. RC 표기 빌드를 명시적으로 사용하며, 정식 Minecraft 26.3에서 검증한다. 이 JAR에 빠진 `me.lucko:fabric-permissions-api:0.7.0`은 별도로 포함한다. 일부 라이브러리는 26.1·26.2 표기 버전을 사용한다. 이전 조사 근거는 [의존성 조사](docs/26.3-dependency-audit.md)에 기록했다.
 
